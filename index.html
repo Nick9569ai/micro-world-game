@@ -8,52 +8,97 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101a2d;color:white;
- font-family:Arial,sans-serif;text-align:center;
- padding:18px;
+ margin:0;
+ padding:16px;
+ background:#101a2d;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
 h1{color:#7de5ff;letter-spacing:4px}
+#world{
+ width:100%;
+ max-width:380px;
+ margin:20px auto;
+ overflow:visible;
+}
 #game{
- max-width:360px;margin:20px auto;
- display:grid;grid-template-columns:repeat(5,1fr);
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
  gap:6px;
+ width:100%;
+ transform:scale(1);
+ transform-origin:center;
+ transition:transform .25s;
 }
 .cell{
- aspect-ratio:1;border-radius:12px;
- background:#28445a;
- display:grid;place-items:center;
- font-size:27px;
+ aspect-ratio:1;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+ background:#277b62;
+ font-size:clamp(19px,6vw,28px);
 }
 .wall{background:#172535}
-.grass{background:#277b62}
-.water{background:#174b83}
 .player{background:#a45bd4}
 .star{background:#8b7025}
+.crystal{background:#176d91}
 .goal{background:#267d55}
 button{
- border:0;border-radius:12px;padding:14px;
- background:#6bdcf5;color:#102033;
- font-size:17px;font-weight:bold;
+ border:0;
+ border-radius:12px;
+ padding:13px;
+ margin:4px;
+ background:#6bdcf5;
+ color:#102033;
+ font-size:16px;
+ font-weight:bold;
 }
+button:disabled{opacity:.4}
 .controls{
  display:grid;
  grid-template-columns:65px 65px 65px;
- justify-content:center;gap:8px;
+ justify-content:center;
+ gap:7px;
 }
-.controls button{padding:12px}
-#message{color:#91eaff;min-height:45px}
+.controls button{margin:0}
+.zoom button{background:#d0a6ff}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:22px;
+ flex-wrap:wrap;
+ color:#bceaff;
+}
+#message{
+ min-height:42px;
+ color:#91eaff;
+}
 </style>
 </head>
 <body>
 
 <h1>MICRO WORLD</h1>
-<p>작은 세계의 숨겨진 비밀을 찾아라!</p>
+<p>작은 세계의 숨겨진 보물을 찾아라!</p>
 
 <h3 id="stage">WORLD 1</h3>
-<div id="game"></div>
 
-<p id="message">별을 모으고 출구로 이동하세요!</p>
-<p>⭐ 별: <span id="score">0</span></p>
+<div class="stats">
+ <span>⭐ 별: <b id="score">0</b></span>
+ <span>💎 보석: <b id="gems">0</b></span>
+</div>
+
+<div id="world">
+ <div id="game"></div>
+</div>
+
+<div class="zoom">
+ <button onclick="zoom(-0.1)">➖ 축소</button>
+ <button onclick="zoom(0.1)">➕ 확대</button>
+ <button onclick="resetZoom()">원래 크기</button>
+</div>
+
+<p id="message">별과 보석을 모으고 출구를 찾아보세요!</p>
 
 <div class="controls">
  <span></span>
@@ -66,7 +111,9 @@ button{
 
 <br>
 <button onclick="restart()">다시 시작</button>
-<button onclick="nextStage()" id="next" disabled>다음 세계 ▶</button>
+<button onclick="nextStage()" id="next" disabled>
+ 다음 세계 ▶
+</button>
 
 <script>
 const maps=[
@@ -74,42 +121,47 @@ const maps=[
  "#####",
  "#P..#",
  "#.#S#",
- "#...#",
- "##G##"
+ "#C..#",
+ "##E##"
  ],
  [
  "#####",
  "#P.S#",
  "#.#.#",
- "#S.G#",
+ "#C.SE",
  "#####"
  ],
  [
  "#####",
  "#P..#",
- "#S#.#",
- "#..S#",
- "##G##"
+ "#S#C#",
+ "#...#",
+ "##E##"
  ]
 ];
 
 let world=0;
 let map=[];
 let px=0,py=0;
-let score=0;
+let score=0,gems=0;
 let collected=[];
 let cleared=false;
+let scale=1;
 
 function load(){
  map=maps[world].map(row=>row.split(""));
  collected=[];
  cleared=false;
  score=0;
+ gems=0;
+ scale=1;
+ resetZoom();
 
  for(let y=0;y<5;y++){
   for(let x=0;x<5;x++){
    if(map[y][x]==="P"){
-    px=x;py=y;
+    px=x;
+    py=y;
    }
   }
  }
@@ -118,7 +170,7 @@ function load(){
  "WORLD "+(world+1);
 
  document.getElementById("message").textContent=
- "별을 모으고 출구를 찾아보세요!";
+ "작은 세계를 탐험하세요!";
 
  document.getElementById("next").disabled=true;
  draw();
@@ -132,20 +184,23 @@ function draw(){
   for(let x=0;x<5;x++){
    const c=document.createElement("div");
    const v=map[y][x];
+   const pos=y*5+x;
 
    c.className="cell";
 
    if(v==="#"){
     c.classList.add("wall");
     c.textContent="🌲";
-   }else if(v==="S"&&!collected.includes(y*5+x)){
+   }else if(v==="S"&&!collected.includes(pos)){
     c.classList.add("star");
     c.textContent="⭐";
-   }else if(v==="G"){
+   }else if(v==="C"&&!collected.includes(pos)){
+    c.classList.add("crystal");
+    c.textContent="💎";
+   }else if(v==="E"){
     c.classList.add("goal");
     c.textContent="🚪";
    }else{
-    c.classList.add("grass");
     c.textContent="🌿";
    }
 
@@ -159,6 +214,7 @@ function draw(){
  }
 
  document.getElementById("score").textContent=score;
+ document.getElementById("gems").textContent=gems;
 }
 
 function move(dx,dy){
@@ -170,23 +226,48 @@ function move(dx,dy){
  if(nx<0||nx>=5||ny<0||ny>=5)return;
  if(map[ny][nx]==="#")return;
 
- px=nx;py=ny;
+ px=nx;
+ py=ny;
 
+ const v=map[ny][nx];
  const pos=ny*5+nx;
 
- if(map[ny][nx]==="S"&&!collected.includes(pos)){
-  collected.push(pos);
-  score++;
+ if(!collected.includes(pos)){
+  if(v==="S"){
+   collected.push(pos);
+   score++;
+   document.getElementById("message").textContent=
+    "⭐ 별을 획득했어요!";
+  }
+
+  if(v==="C"){
+   collected.push(pos);
+   gems++;
+   document.getElementById("message").textContent=
+    "💎 보석을 획득했어요!";
+  }
  }
 
- if(map[ny][nx]==="G"){
+ if(v==="E"){
   cleared=true;
   document.getElementById("message").textContent=
-   "🎉 세계 탐험 성공!";
+   "🎉 세계 탐험 성공! 다음 세계로 가세요!";
   document.getElementById("next").disabled=false;
  }
 
  draw();
+}
+
+function zoom(amount){
+ scale=Math.max(0.8,Math.min(1.4,scale+amount));
+ document.getElementById("game").style.transform=
+ "scale("+scale+")";
+}
+
+function resetZoom(){
+ scale=1;
+ const game=document.getElementById("game");
+ if(game)game.style.transform="scale(1)";
 }
 
 function restart(){
@@ -201,7 +282,8 @@ function nextStage(){
   load();
  }else{
   document.getElementById("message").textContent=
-   "🏆 모든 세계를 탐험했어요!";
+   "🏆 모든 세계 탐험 완료!";
+  document.getElementById("next").disabled=true;
  }
 }
 
@@ -221,5 +303,6 @@ document.addEventListener("keydown",e=>{
 
 load();
 </script>
+
 </body>
 </html>
