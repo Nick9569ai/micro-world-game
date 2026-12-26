@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICRO WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101a2d;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ padding:18px;
+}
+h1{color:#7de5ff;letter-spacing:4px}
+#game{
+ max-width:360px;margin:20px auto;
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:6px;
+}
+.cell{
+ aspect-ratio:1;border-radius:12px;
+ background:#28445a;
+ display:grid;place-items:center;
+ font-size:27px;
+}
+.wall{background:#172535}
+.grass{background:#277b62}
+.water{background:#174b83}
+.player{background:#a45bd4}
+.star{background:#8b7025}
+.goal{background:#267d55}
+button{
+ border:0;border-radius:12px;padding:14px;
+ background:#6bdcf5;color:#102033;
+ font-size:17px;font-weight:bold;
+}
+.controls{
+ display:grid;
+ grid-template-columns:65px 65px 65px;
+ justify-content:center;gap:8px;
+}
+.controls button{padding:12px}
+#message{color:#91eaff;min-height:45px}
+</style>
+</head>
+<body>
+
+<h1>MICRO WORLD</h1>
+<p>작은 세계의 숨겨진 비밀을 찾아라!</p>
+
+<h3 id="stage">WORLD 1</h3>
+<div id="game"></div>
+
+<p id="message">별을 모으고 출구로 이동하세요!</p>
+<p>⭐ 별: <span id="score">0</span></p>
+
+<div class="controls">
+ <span></span>
+ <button onclick="move(0,-1)">▲</button>
+ <span></span>
+ <button onclick="move(-1,0)">◀</button>
+ <button onclick="move(0,1)">▼</button>
+ <button onclick="move(1,0)">▶</button>
+</div>
+
+<br>
+<button onclick="restart()">다시 시작</button>
+<button onclick="nextStage()" id="next" disabled>다음 세계 ▶</button>
+
+<script>
+const maps=[
+ [
+ "#####",
+ "#P..#",
+ "#.#S#",
+ "#...#",
+ "##G##"
+ ],
+ [
+ "#####",
+ "#P.S#",
+ "#.#.#",
+ "#S.G#",
+ "#####"
+ ],
+ [
+ "#####",
+ "#P..#",
+ "#S#.#",
+ "#..S#",
+ "##G##"
+ ]
+];
+
+let world=0;
+let map=[];
+let px=0,py=0;
+let score=0;
+let collected=[];
+let cleared=false;
+
+function load(){
+ map=maps[world].map(row=>row.split(""));
+ collected=[];
+ cleared=false;
+ score=0;
+
+ for(let y=0;y<5;y++){
+  for(let x=0;x<5;x++){
+   if(map[y][x]==="P"){
+    px=x;py=y;
+   }
+  }
+ }
+
+ document.getElementById("stage").textContent=
+ "WORLD "+(world+1);
+
+ document.getElementById("message").textContent=
+ "별을 모으고 출구를 찾아보세요!";
+
+ document.getElementById("next").disabled=true;
+ draw();
+}
+
+function draw(){
+ const game=document.getElementById("game");
+ game.innerHTML="";
+
+ for(let y=0;y<5;y++){
+  for(let x=0;x<5;x++){
+   const c=document.createElement("div");
+   const v=map[y][x];
+
+   c.className="cell";
+
+   if(v==="#"){
+    c.classList.add("wall");
+    c.textContent="🌲";
+   }else if(v==="S"&&!collected.includes(y*5+x)){
+    c.classList.add("star");
+    c.textContent="⭐";
+   }else if(v==="G"){
+    c.classList.add("goal");
+    c.textContent="🚪";
+   }else{
+    c.classList.add("grass");
+    c.textContent="🌿";
+   }
+
+   if(x===px&&y===py){
+    c.className="cell player";
+    c.textContent="🧑";
+   }
+
+   game.appendChild(c);
+  }
+ }
+
+ document.getElementById("score").textContent=score;
+}
+
+function move(dx,dy){
+ if(cleared)return;
+
+ const nx=px+dx;
+ const ny=py+dy;
+
+ if(nx<0||nx>=5||ny<0||ny>=5)return;
+ if(map[ny][nx]==="#")return;
+
+ px=nx;py=ny;
+
+ const pos=ny*5+nx;
+
+ if(map[ny][nx]==="S"&&!collected.includes(pos)){
+  collected.push(pos);
+  score++;
+ }
+
+ if(map[ny][nx]==="G"){
+  cleared=true;
+  document.getElementById("message").textContent=
+   "🎉 세계 탐험 성공!";
+  document.getElementById("next").disabled=false;
+ }
+
+ draw();
+}
+
+function restart(){
+ load();
+}
+
+function nextStage(){
+ if(!cleared)return;
+
+ if(world<maps.length-1){
+  world++;
+  load();
+ }else{
+  document.getElementById("message").textContent=
+   "🏆 모든 세계를 탐험했어요!";
+ }
+}
+
+document.addEventListener("keydown",e=>{
+ const keys={
+  ArrowUp:[0,-1],
+  ArrowDown:[0,1],
+  ArrowLeft:[-1,0],
+  ArrowRight:[1,0]
+ };
+
+ if(keys[e.key]){
+  e.preventDefault();
+  move(...keys[e.key]);
+ }
+});
+
+load();
+</script>
+</body>
+</html>
