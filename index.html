@@ -3,233 +3,88 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MICRO WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:16px;background:#101a2d;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-h1{color:#7de5ff;letter-spacing:4px}
-.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
-#world{max-width:380px;margin:20px auto}
-#game{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;transition:transform .2s}
-.cell{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:#277b62;font-size:clamp(19px,6vw,28px)}
-.wall{background:#172535}
-.player{background:#a45bd4}
-.star{background:#8b7025}
-.crystal{background:#176d91}
-.goal{background:#267d55}
-.chest{background:#98622e}
-button{border:0;border-radius:12px;padding:12px;margin:4px;background:#6bdcf5;color:#102033;font-size:15px;font-weight:bold}
-button:disabled{opacity:.4}
-.controls{display:grid;grid-template-columns:65px 65px 65px;justify-content:center;gap:7px}
-.controls button{margin:0}
-.zoom button{background:#d0a6ff}
-#message{min-height:42px;color:#91eaff}
+body{margin:0;background:#080d20;color:white;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{color:#80dfff}
+.panel{background:#151f3b;padding:18px;border-radius:18px;margin:15px auto;max-width:430px}
+button{border:0;border-radius:12px;padding:13px;margin:5px;background:#287be8;color:white;font-size:15px}
+button:disabled{background:#444}
+.planet{font-size:65px;margin:12px}
+.stat{color:#9deaff;font-size:17px}
 </style>
 </head>
 <body>
+<h1>🌌 MICRO WORLD</h1>
+<p>작은 우주를 탐험하자!</p>
 
-<h1>MICRO WORLD</h1>
-<p>작은 세계의 보물을 찾아라!</p>
-
-<h3 id="stage">WORLD 1</h3>
-
-<div class="stats">
- <span>⭐ 별: <b id="score">0</b></span>
- <span>💎 보석: <b id="gems">0</b></span>
- <span>🏆 총 별: <b id="totalStars">0</b></span>
+<div class="panel">
+<div class="stat">💎 보유 보석: <span id="gems">0</span></div>
+<div class="stat">🌍 발견한 행성: <span id="count">1</span>/5</div>
 </div>
 
-<div id="world">
- <div id="game"></div>
+<div class="panel">
+<h2 id="planetName">푸른 행성</h2>
+<div class="planet" id="planetIcon">🌍</div>
+<p id="description">신비로운 푸른 행성</p>
+<p class="stat">수집 보석: <span id="gemName">블루 크리스탈</span></p>
+<button onclick="collect()">💎 보석 수집하기</button>
 </div>
 
-<div class="zoom">
- <button onclick="zoom(-0.1)">➖ 축소</button>
- <button onclick="zoom(0.1)">➕ 확대</button>
- <button onclick="resetZoom()">원래 크기</button>
+<div class="panel">
+<h3>🚀 행성 탐험</h3>
+<div id="planetButtons"></div>
 </div>
-
-<p id="message">별과 보석을 모으고 출구를 찾아보세요!</p>
-
-<div class="controls">
- <span></span>
- <button onclick="move(0,-1)">▲</button>
- <span></span>
- <button onclick="move(-1,0)">◀</button>
- <button onclick="move(0,1)">▼</button>
- <button onclick="move(1,0)">▶</button>
-</div>
-
-<br>
-<button onclick="restart()">다시 시작</button>
-<button onclick="nextStage()" id="next" disabled>다음 세계 ▶</button>
-<button onclick="resetSave()">기록 초기화</button>
 
 <script>
-const maps=[
- ["#####","#P..#","#.#S#","#C..#","#T.E#"],
- ["#####","#P.S#","#.#.#","#C.TE","#####"],
- ["#####","#P..#","#S#C#","#T..#","##E##"],
- ["#####","#P.S#","#C#.#","#..T#","##E##"],
- ["#####","#P..#","#S#C#","#T..#","##E##"]
+const planets=[
+{name:"푸른 행성",icon:"🌍",gem:"블루 크리스탈",desc:"신비로운 푸른 행성",cost:0},
+{name:"불꽃 행성",icon:"🔥",gem:"파이어 크리스탈",desc:"뜨거운 불꽃이 타오르는 행성",cost:20},
+{name:"얼음 행성",icon:"❄️",gem:"아이스 크리스탈",desc:"영원한 겨울의 행성",cost:50},
+{name:"보석 행성",icon:"💜",gem:"퍼플 크리스탈",desc:"보석이 가득한 행성",cost:100},
+{name:"우주 행성",icon:"🪐",gem:"코스믹 크리스탈",desc:"우주의 비밀을 간직한 행성",cost:200}
 ];
-
-const SAVE_KEY="micro_world_save_v3";
-
-let world=0,px=0,py=0,score=0,gems=0;
-let totalStars=0,totalGems=0;
-let collected=[],cleared=false,scale=1;
-let unlocked=0;
+let gems=Number(localStorage.getItem("mw_gems"))||0;
+let unlocked=JSON.parse(localStorage.getItem("mw_unlocked")||"[0]");
+let current=0;
 
 function save(){
- const data={
-  world, totalStars,totalGems,unlocked
- };
- try{
-  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
- }catch(e){}
+localStorage.setItem("mw_gems",gems);
+localStorage.setItem("mw_unlocked",JSON.stringify(unlocked));
 }
-
-function loadSave(){
- try{
-  const data=JSON.parse(localStorage.getItem(SAVE_KEY));
-  if(data){
-   world=Math.min(4,Math.max(0,data.world||0));
-   totalStars=Math.max(0,data.totalStars||0);
-   totalGems=Math.max(0,data.totalGems||0);
-   unlocked=Math.min(4,Math.max(0,data.unlocked||0));
-  }
- }catch(e){}
+function render(){
+const p=planets[current];
+document.getElementById("gems").textContent=gems;
+document.getElementById("count").textContent=unlocked.length;
+document.getElementById("planetName").textContent=p.name;
+document.getElementById("planetIcon").textContent=p.icon;
+document.getElementById("description").textContent=p.desc;
+document.getElementById("gemName").textContent=p.gem;
+document.getElementById("planetButtons").innerHTML="";
+planets.forEach((planet,i)=>{
+const b=document.createElement("button");
+b.textContent=unlocked.includes(i)?planet.icon+" "+planet.name:planet.icon+" 🔒 "+planet.cost+"💎";
+b.disabled=!unlocked.includes(i)&&gems<planet.cost;
+b.onclick=()=>{
+if(!unlocked.includes(i)){
+gems-=planet.cost;
+unlocked.push(i);
+save();
 }
-
-function load(){
- collected=[];
- cleared=false;
- score=0;gems=0;scale=1;
- resetZoom();
-
- const map=maps[world];
- for(let y=0;y<5;y++){
-  for(let x=0;x<5;x++){
-   if(map[y][x]==="P"){px=x;py=y;}
-  }
- }
-
- document.getElementById("stage").textContent=
- "WORLD "+(world+1);
- document.getElementById("message").textContent=
- "작은 세계를 탐험하세요!";
- document.getElementById("next").disabled=true;
- draw();
-}
-
-function draw(){
- const game=document.getElementById("game");
- game.innerHTML="";
- const map=maps[world];
-
- for(let y=0;y<5;y++){
-  for(let x=0;x<5;x++){
-   const c=document.createElement("div");
-   const v=map[y][x],pos=y*5+x;
-   c.className="cell";
-
-   if(v==="#"){c.classList.add("wall");c.textContent="🌲";}
-   else if(v==="S"&&!collected.includes(pos)){c.classList.add("star");c.textContent="⭐";}
-   else if(v==="C"&&!collected.includes(pos)){c.classList.add("crystal");c.textContent="💎";}
-   else if(v==="T"&&!collected.includes(pos)){c.classList.add("chest");c.textContent="🎁";}
-   else if(v==="E"){c.classList.add("goal");c.textContent="🚪";}
-   else{c.textContent="🌿";}
-
-   if(x===px&&y===py){
-    c.className="cell player";c.textContent="🧑";
-   }
-   game.appendChild(c);
-  }
- }
-
- document.getElementById("score").textContent=score;
- document.getElementById("gems").textContent=gems;
- document.getElementById("totalStars").textContent=totalStars;
-}
-
-function move(dx,dy){
- if(cleared)return;
- const nx=px+dx,ny=py+dy;
- if(nx<0||nx>=5||ny<0||ny>=5)return;
- const map=maps[world];
- if(map[ny][nx]==="#")return;
-
- px=nx;py=ny;
- const v=map[ny][nx],pos=ny*5+nx;
-
- if(!collected.includes(pos)){
-  if(v==="S"){
-   collected.push(pos);score++;totalStars++;
-   document.getElementById("message").textContent="⭐ 별을 획득했어요!";
-  }
-  if(v==="C"){
-   collected.push(pos);gems++;totalGems++;
-   document.getElementById("message").textContent="💎 보석을 획득했어요!";
-  }
-  if(v==="T"){
-   collected.push(pos);gems+=3;totalGems+=3;
-   document.getElementById("message").textContent="🎁 보물상자 발견! 보석 3개!";
-  }
- }
-
- if(v==="E"){
-  cleared=true;
-  unlocked=Math.max(unlocked,world+1);
-  document.getElementById("message").textContent="🎉 세계 탐험 성공!";
-  document.getElementById("next").disabled=false;
- }
-
- save();
- draw();
-}
-
-function zoom(amount){
- scale=Math.max(.8,Math.min(1.4,scale+amount));
- document.getElementById("game").style.transform="scale("+scale+")";
-}
-function resetZoom(){
- scale=1;
- const game=document.getElementById("game");
- if(game)game.style.transform="scale(1)";
-}
-function restart(){load();}
-function nextStage(){
- if(!cleared)return;
- if(world<4){world++;save();load();}
- else{
-  document.getElementById("message").textContent="🏆 모든 세계를 탐험했어요!";
- }
-}
-function resetSave(){
- if(!confirm("모든 기록을 초기화할까요?"))return;
- localStorage.removeItem(SAVE_KEY);
- world=0;totalStars=0;totalGems=0;unlocked=0;
- load();
- save();
-}
-
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowUp:[0,-1],ArrowDown:[0,1],
-  ArrowLeft:[-1,0],ArrowRight:[1,0]
- };
- if(keys[e.key]){
-  e.preventDefault();move(...keys[e.key]);
- }
+current=i;
+render();
+};
+document.getElementById("planetButtons").appendChild(b);
 });
-
-loadSave();
-load();
+}
+function collect(){
+gems+=current+1;
+save();
+render();
+}
+render();
 </script>
 </body>
 </html>
