@@ -4,40 +4,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MICRO WORLD</title>
+<title>MICRO WORLD 6</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d20;color:white;font-family:Arial;text-align:center;padding:18px}
-h1{color:#80dfff}
-.panel{background:#151f3b;padding:18px;border-radius:18px;margin:15px auto;max-width:430px}
-.stat{color:#9deaff;font-size:17px;margin:8px}
-button{border:0;border-radius:12px;padding:12px;margin:5px;background:#287be8;color:white;font-size:15px}
-button:disabled{background:#444}
-#planetIcon{font-size:70px;transition:transform .2s}
-.zoom button{background:#6548bb;font-size:20px}
+body{
+margin:0;padding:15px;color:white;text-align:center;
+font-family:Arial,sans-serif;
+background:linear-gradient(#05091e,#151d42);
+overflow-x:hidden
+}
+h1{color:#8de5ff}
+.panel{
+background:#172344dd;border:1px solid #344c7c;
+padding:16px;border-radius:18px;
+margin:14px auto;max-width:450px
+}
+button{
+border:0;border-radius:12px;padding:12px;margin:5px;
+background:#287be8;color:white;font-size:14px
+}
+button:disabled{background:#555}
+.stat{color:#9deaff;margin:8px}
+#planetIcon{font-size:75px;transition:transform .2s}
+#stars{
+position:fixed;inset:0;pointer-events:none;
+z-index:-1;overflow:hidden
+}
+.star{
+position:absolute;color:white;
+animation:twinkle 2s infinite alternate
+}
+@keyframes twinkle{
+from{opacity:.2}
+to{opacity:1}
+}
+#ship{font-size:38px;margin:10px}
 </style>
 </head>
 <body>
+
+<div id="stars"></div>
 <h1>🌌 MICRO WORLD</h1>
-<p>나만의 작은 우주를 탐험하자!</p>
+<p>우주를 탐험하고 보물을 찾아라!</p>
 
 <div class="panel">
 <div class="stat">💎 보석: <span id="gems">0</span></div>
+<div class="stat">✨ 희귀 보석: <span id="rare">0</span></div>
 <div class="stat">⚡ 수집 능력: <span id="power">1</span></div>
-<div class="stat">🌍 해금 행성: <span id="count">1</span>/5</div>
+<div class="stat">🏆 업적: <span id="achievements">0</span>/5</div>
+</div>
+
+<div class="panel">
+<h3>🛸 나의 우주선</h3>
+<div id="ship">🚀</div>
+<button onclick="moveShip(-1)">⬅️ 이전 행성</button>
+<button onclick="moveShip(1)">다음 행성 ➡️</button>
 </div>
 
 <div class="panel">
 <h2 id="planetName"></h2>
 <div id="planetIcon">🌍</div>
-<div class="zoom">
 <button onclick="zoom(-0.1)">－</button>
 <button onclick="zoom(0.1)">＋</button>
 <button onclick="zoom(0)">초기화</button>
-</div>
 <p id="description"></p>
 <p class="stat">💎 <span id="gemName"></span></p>
-<button onclick="collect()">💎 보석 수집하기</button>
+<button onclick="collect()">💎 보석 채굴하기</button>
+<p id="reward"></p>
 </div>
 
 <div class="panel">
@@ -46,9 +79,19 @@ button:disabled{background:#444}
 </div>
 
 <div class="panel">
-<h3>⚡ 수집 능력 업그레이드</h3>
-<p>다음 업그레이드 비용: <span id="upgradeCost">30</span> 💎</p>
+<h3>⚡ 능력 업그레이드</h3>
+<p>비용: <span id="upgradeCost">30</span> 💎</p>
 <button onclick="upgrade()">능력 강화하기</button>
+</div>
+
+<div class="panel">
+<h3>🏆 우주 미션</h3>
+<p id="mission">보석을 10개 모아보세요!</p>
+</div>
+
+<div class="panel">
+<h3>🎵 게임 사운드</h3>
+<button onclick="toggleSound()">소리 켜기 / 끄기</button>
 </div>
 
 <script>
@@ -60,26 +103,74 @@ const planets=[
 {name:"우주 행성",icon:"🪐",gem:"코스믹 크리스탈",desc:"우주의 신비로운 세계",cost:200,gain:8}
 ];
 
-let gems=Number(localStorage.getItem("mw5_gems"))||0;
-let power=Number(localStorage.getItem("mw5_power"))||1;
-let unlocked=JSON.parse(localStorage.getItem("mw5_unlocked")||"[0]");
-let current=0;
-let scale=1;
+let gems=Number(localStorage.getItem("mw6_gems"))||0;
+let rare=Number(localStorage.getItem("mw6_rare"))||0;
+let power=Number(localStorage.getItem("mw6_power"))||1;
+let unlocked=JSON.parse(localStorage.getItem("mw6_unlocked")||"[0]");
+let achievements=JSON.parse(localStorage.getItem("mw6_achievements")||"[]");
+let current=0,scale=1,sound=false,audio=null;
 
 function save(){
-localStorage.setItem("mw5_gems",gems);
-localStorage.setItem("mw5_power",power);
-localStorage.setItem("mw5_unlocked",JSON.stringify(unlocked));
+localStorage.setItem("mw6_gems",gems);
+localStorage.setItem("mw6_rare",rare);
+localStorage.setItem("mw6_power",power);
+localStorage.setItem("mw6_unlocked",JSON.stringify(unlocked));
+localStorage.setItem("mw6_achievements",JSON.stringify(achievements));
+}
+
+function makeStars(){
+let area=document.getElementById("stars");
+for(let i=0;i<45;i++){
+let s=document.createElement("span");
+s.className="star";
+s.textContent="✦";
+s.style.left=Math.random()*100+"%";
+s.style.top=Math.random()*100+"%";
+s.style.fontSize=(8+Math.random()*12)+"px";
+s.style.animationDelay=Math.random()*2+"s";
+area.appendChild(s);
+}
 }
 
 function zoom(amount){
 if(amount===0)scale=1;
-else scale=Math.max(0.6,Math.min(2,scale+amount));
+else scale=Math.max(.6,Math.min(2,scale+amount));
 document.getElementById("planetIcon").style.transform="scale("+scale+")";
 }
 
+function playSound(){
+if(!sound)return;
+try{
+if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+let oscillator=audio.createOscillator();
+let gain=audio.createGain();
+oscillator.connect(gain);
+gain.connect(audio.destination);
+oscillator.frequency.value=550;
+gain.gain.value=.08;
+oscillator.start();
+oscillator.stop(audio.currentTime+.12);
+}catch(e){}
+}
+
+function toggleSound(){
+sound=!sound;
+document.querySelector("#reward").textContent=
+sound?"🔊 소리가 켜졌어요!":"🔇 소리가 꺼졌어요!";
+playSound();
+}
+
 function collect(){
-gems+=planets[current].gain*power;
+let amount=planets[current].gain*power;
+gems+=amount;
+let message="+"+amount+" 💎";
+if(Math.random()<.15){
+rare++;
+message+=" ✨ 희귀 보석 발견!";
+}
+document.getElementById("reward").textContent=message;
+playSound();
+checkAchievements();
 save();
 render();
 }
@@ -93,22 +184,61 @@ save();
 render();
 }
 
+function moveShip(direction){
+let next=current+direction;
+if(next<0||next>=planets.length)return;
+if(!unlocked.includes(next)){
+document.getElementById("reward").textContent="🔒 먼저 이 행성을 해금하세요!";
+return;
+}
+current=next;
+scale=1;
+playSound();
+render();
+}
+
+function checkAchievements(){
+let conditions=[
+gems>=10,
+gems>=50,
+gems>=100,
+rare>=1,
+unlocked.length>=5
+];
+conditions.forEach((ok,i)=>{
+if(ok&&!achievements.includes(i)){
+achievements.push(i);
+document.getElementById("reward").textContent+=" 🏆 업적 달성!";
+}
+});
+}
+
 function render(){
 let p=planets[current];
 document.getElementById("gems").textContent=gems;
+document.getElementById("rare").textContent=rare;
 document.getElementById("power").textContent=power;
-document.getElementById("count").textContent=unlocked.length;
+document.getElementById("achievements").textContent=achievements.length;
 document.getElementById("planetName").textContent=p.name;
 document.getElementById("planetIcon").textContent=p.icon;
+document.getElementById("planetIcon").style.transform="scale("+scale+")";
 document.getElementById("description").textContent=p.desc;
 document.getElementById("gemName").textContent=p.gem;
 document.getElementById("upgradeCost").textContent=30*power;
+
+document.getElementById("mission").textContent=
+gems<10?"보석 10개 모으기 ("+gems+"/10)":
+rare<1?"희귀 보석 1개 발견하기":
+unlocked.length<5?"모든 행성 탐험하기 ("+unlocked.length+"/5)":
+"🎉 모든 기본 미션 완료!";
 
 let area=document.getElementById("planetButtons");
 area.innerHTML="";
 planets.forEach((planet,i)=>{
 let b=document.createElement("button");
-b.textContent=unlocked.includes(i)?planet.icon+" "+planet.name:planet.icon+" 🔒 "+planet.cost+"💎";
+b.textContent=unlocked.includes(i)?
+planet.icon+" "+planet.name:
+planet.icon+" 🔒 "+planet.cost+"💎";
 b.disabled=!unlocked.includes(i)&&gems<planet.cost;
 b.onclick=()=>{
 if(!unlocked.includes(i)){
@@ -119,12 +249,13 @@ current=i;
 scale=1;
 save();
 render();
-zoom(0);
+playSound();
 };
 area.appendChild(b);
 });
 }
 
+makeStars();
 render();
 </script>
 </body>
