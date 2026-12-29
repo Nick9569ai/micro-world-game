@@ -237,14 +237,34 @@ addXP(15);save();render();
 }
 function fightMonster(){
 if(data.hp<=0){say("체력이 부족해!");return;}
+
+let aliens=["👾 슬라임 외계인","👽 우주 침략자","🦇 그림자 생명체","🤖 기계 외계인","🐉 우주 드래곤"];
+let alien=aliens[Math.floor(Math.random()*aliens.length)];
+
 let damage=Math.max(1,20+data.planet*12+data.level*3-data.defense);
 data.hp=Math.max(0,data.hp-damage);
-if(data.hp===0)say("전투에서 쓰러졌어! 물약을 사용해 줘.");
-else{
-let reward=10+data.planet*5;data.gems+=reward;data.monsters++;addXP(25);
-say("몬스터 처치! 보석 "+reward+"개 획득!");effect("💥 승리!");
+
+if(data.hp===0){
+say(alien+"에게 패배했어! 회복 물약을 사용해 줘.");
+}else{
+let reward=10+data.planet*5;
+data.gems+=reward;
+data.monsters++;
+addXP(25);
+
+let rareDrop=Math.random()<0.2;
+if(rareDrop){
+data.rare++;
+say(alien+" 처치 성공! 보석 "+reward+"개와 희귀 보석 1개 획득!");
+effect("💎 희귀 보석 획득!");
+}else{
+say(alien+" 처치 성공! 보석 "+reward+"개 획득!");
+effect("⚔️ 승리!");
 }
-save();render();
+}
+
+save();
+render();
 }
 function buyShip(i){
 if(data.ownedShips.includes(i)){data.ship=i;say("우주선을 변경했어!");}
@@ -307,13 +327,38 @@ function buyPotion(){
   render();
 }
 function planetEvent(){
-let r=Math.floor(Math.random()*5);
-if(r===0){data.gems+=30;say("보석 30개 획득!");effect("💎 +30");}
-if(r===1){data.rare++;say("희귀 보석 획득!");effect("✨ 희귀 보석");}
-if(r===2){data.hp=Math.min(data.maxHp,data.hp+30);say("체력 30 회복!");}
-if(r===3){data.inventory.push("🧪 회복 물약");say("회복 물약 획득!");}
-if(r===4){addXP(30);say("경험치 30 획득!");}
-save();render();
+let r=Math.floor(Math.random()*6);
+
+if(r===0){
+data.gems+=30;
+say("보석 30개 획득!");
+effect("💎 보석 발견!");
+}
+if(r===1){
+data.rare++;
+say("희귀 보석 획득!");
+effect("✨ 희귀 보석!");
+}
+if(r===2){
+data.hp=Math.min(data.maxHp,data.hp+30);
+say("체력 30 회복!");
+}
+if(r===3){
+data.inventory.push("🧪 회복 물약");
+say("회복 물약 획득!");
+}
+if(r===4){
+addXP(30);
+say("경험치 30 획득!");
+}
+if(r===5){
+data.inventory.push("🌟 별의 파편");
+say("전설의 별의 파편을 발견했어!");
+effect("🌟 전설 아이템 발견!");
+}
+
+save();
+render();
 }
 function claimMission(){
 if(missionDone){say("오늘 미션은 완료했어!");return;}
