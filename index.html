@@ -3,48 +3,81 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MICRO WORLD 9</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MICRO WORLD 10</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:radial-gradient(circle at top,#263b70,#090d20 70%);color:white;font-family:Arial,sans-serif}
-h1{text-align:center;color:#8eeaff;margin:8px}
-h2{font-size:19px;color:#9feaff}
-.panel{background:#172342;border:1px solid #45618e;border-radius:15px;padding:13px;margin:12px 0}
-button{border:0;border-radius:10px;padding:11px;margin:4px;background:#397bd5;color:white;font-weight:bold;font-size:14px}
+body{margin:0;padding:12px;background:#080e25;color:white;font-family:Arial,sans-serif}
+h1{text-align:center;color:#8deaff;margin:8px}
+h2{font-size:18px;color:#9eeaff}
+.panel{background:#17284a;border:1px solid #42618e;border-radius:16px;padding:13px;margin:12px 0}
+button{border:0;border-radius:12px;padding:11px 13px;margin:4px;background:#397bd5;color:white;font-weight:bold;font-size:14px}
 button:disabled{background:#555;color:#aaa}
-.stat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px}
-.planet{display:inline-block;background:#263c69;border-radius:12px;padding:10px;margin:4px;min-width:90px;text-align:center}
-.small{font-size:12px;color:#bdcce9}
+.stat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:14px}
 .bar{height:12px;background:#444;border-radius:10px;overflow:hidden}
-.fill{height:100%;background:#ff6262}
-#message{min-height:35px;color:#ffe68a;font-size:14px}
+.fill{height:100%;background:#ff647d}
+.small{font-size:12px;color:#c5d8f5}
+#scene{height:300px;position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(#111b49,#384e88 65%,#172c4c)}
+.star{position:absolute;color:#fff;font-size:12px}
+.planetArt{position:absolute;width:205px;height:205px;border-radius:50%;left:50%;top:115px;transform:translateX(-50%);background:linear-gradient(135deg,#8af0a9,#278c85 65%,#15506b);box-shadow:inset -25px -15px 30px #102c55,0 0 35px #69e7d7}
+.crater{position:absolute;background:#ffffff22;border-radius:50%}
+.hero{position:absolute;left:50%;top:105px;transform:translateX(-50%);font-size:65px;filter:drop-shadow(0 5px 4px #17213d);z-index:3}
+.alien{position:absolute;right:15%;top:165px;font-size:38px;z-index:4}
+.gem{position:absolute;left:22%;top:190px;font-size:26px;animation:float 1.7s infinite alternate}
+.ship{position:absolute;right:12%;top:35px;font-size:42px}
+.sceneText{position:absolute;top:12px;left:12px;font-weight:bold;color:#d8f8ff;z-index:5}
+@keyframes float{to{transform:translateY(-12px) rotate(15deg)}}
+.planet{display:inline-block;background:#263d69;border-radius:12px;padding:9px;margin:4px;text-align:center;min-width:90px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center}
+#message{min-height:32px;color:#ffe68a}
 </style>
 </head>
 <body>
-<h1>🌌 MICRO WORLD 9</h1>
-<p style="text-align:center;color:#b9d9ff">작은 우주에서 펼쳐지는 거대한 모험!</p>
+<h1>🌌 MICRO WORLD 10</h1>
+<p style="text-align:center;color:#b8d9ff">작은 우주, 거대한 모험!</p>
 
 <div class="panel">
-<h2>📊 나의 상태</h2>
 <div class="stat">
-<span>💎 보석: <b id="gems">0</b></span>
-<span>✨ 희귀 보석: <b id="rare">0</b></span>
-<span>⭐ 레벨: <b id="level">1</b></span>
-<span>경험치: <b id="xp">0</b></span>
+<span>💎 <b id="gems">0</b></span>
+<span>✨ <b id="rare">0</b></span>
+<span>⭐ Lv.<b id="level">1</b></span>
+<span>🚀 <b id="shipName">기본 우주선</b></span>
 </div>
-<p>❤️ 체력: <b id="hp">100</b> / <b id="maxHp">100</b></p>
+<p>❤️ 체력 <b id="hp">100</b>/<b id="maxHp">100</b></p>
 <div class="bar"><div id="hpBar" class="fill" style="width:100%"></div></div>
-<p>⚔️ 공격력: <b id="attack">10</b>　🛡️ 방어력: <b id="defense">0</b></p>
+<p>⚔️ 공격력 <b id="attack">10</b>　🛡️ 방어력 <b id="defense">0</b></p>
 </div>
 
 <div class="panel">
-<h2>🪐 행성 탐험</h2>
-<div id="planets"></div>
-<p id="planetInfo"></p>
+<h2>🪐 나의 작은 우주</h2>
+<div id="scene">
+<span class="star" style="left:10%;top:20%">✦</span>
+<span class="star" style="left:80%;top:18%">✧</span>
+<span class="star" style="left:65%;top:65%">✦</span>
+<span class="star" style="left:25%;top:55%">✧</span>
+<span class="ship" id="shipArt">🚀</span>
+<div class="sceneText" id="sceneName">블루 행성</div>
+<div class="planetArt">
+<div class="crater" style="width:45px;height:25px;left:35px;top:45px"></div>
+<div class="crater" style="width:55px;height:30px;right:25px;top:110px"></div>
+<div class="crater" style="width:30px;height:20px;left:80px;bottom:25px"></div>
+</div>
+<div class="hero" id="hero">🧑‍🚀</div>
+<div class="alien" id="alien">👾</div>
+<div class="gem">💎</div>
+</div>
+<p id="planetInfo">현재 행성을 탐험 중!</p>
+<div class="actions">
 <button onclick="collect()">💎 보석 채집</button>
-<button onclick="explore()">🔭 행성 탐험</button>
-<button onclick="fightMonster()">👾 몬스터 전투</button>
+<button onclick="explore()">🔭 탐험하기</button>
+<button onclick="fightMonster()">⚔️ 몬스터 전투</button>
+<button onclick="planetEvent()">✨ 우주 이벤트</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>🪐 행성 여행</h2>
+<div id="planets"></div>
 </div>
 
 <div class="panel">
@@ -53,7 +86,7 @@ button:disabled{background:#555;color:#aaa}
 </div>
 
 <div class="panel">
-<h2>⚔️ 보스 도전</h2>
+<h2>🐉 보스 도전</h2>
 <p id="bossInfo"></p>
 <div class="bar"><div id="bossBar" class="fill" style="width:100%"></div></div>
 <button onclick="attackBoss()">🔥 보스 공격</button>
@@ -62,24 +95,17 @@ button:disabled{background:#555;color:#aaa}
 
 <div class="panel">
 <h2>🛠️ 장비 강화</h2>
-<p>공격력 강화 비용: <b id="attackCost"></b> 보석</p>
-<button onclick="upgradeAttack()">⚔️ 공격력 강화</button>
-<p>체력 강화 비용: <b id="hpCost"></b> 보석</p>
-<button onclick="upgradeHealth()">❤️ 최대 체력 강화</button>
-<p>방어력 강화 비용: <b id="defenseCost"></b> 보석</p>
-<button onclick="upgradeDefense()">🛡️ 방어력 강화</button>
+<p>공격력 강화: <b id="attackCost"></b> 보석</p>
+<button onclick="upgradeAttack()">⚔️ 공격력 +5</button>
+<p>체력 강화: <b id="hpCost"></b> 보석</p>
+<button onclick="upgradeHealth()">❤️ 최대 체력 +20</button>
+<p>방어력 강화: <b id="defenseCost"></b> 보석</p>
+<button onclick="upgradeDefense()">🛡️ 방어력 +3</button>
 </div>
 
 <div class="panel">
 <h2>🎒 인벤토리</h2>
 <div id="inventory"></div>
-<button onclick="usePotion()">🧪 회복 물약 사용</button>
-</div>
-
-<div class="panel">
-<h2>🎁 우주 이벤트</h2>
-<button onclick="planetEvent()">✨ 이벤트 발견</button>
-<p class="small">탐험 중 특별한 보상을 얻을 수 있어!</p>
 </div>
 
 <div class="panel">
@@ -89,36 +115,34 @@ button:disabled{background:#555;color:#aaa}
 </div>
 
 <div class="panel">
-<h2>🏆 업적</h2>
+<h2>🏆 탐험 업적</h2>
 <p id="achievement"></p>
 </div>
 
 <div class="panel">
-<h2>📢 우주 통신</h2>
-<p id="message">MICRO WORLD 9에 오신 것을 환영해!</p>
+<h2>📡 우주 통신</h2>
+<p id="message">MICRO WORLD 10에 오신 것을 환영해!</p>
 </div>
 
 <script>
 const planets=[
-{name:"🌍 블루 행성",cost:0},
-{name:"🔥 불꽃 행성",cost:20},
-{name:"❄️ 얼음 행성",cost:50},
-{name:"💎 보석 행성",cost:100},
-{name:"🌌 우주 행성",cost:200},
-{name:"🌳 숲 행성",cost:300},
-{name:"🏜️ 사막 행성",cost:450},
-{name:"🔮 수정 행성",cost:600},
-{name:"⚡ 번개 행성",cost:800},
-{name:"👑 전설 행성",cost:1000}
+{name:"🌍 블루 행성",cost:0,color:"#42c9a5"},
+{name:"🔥 불꽃 행성",cost:20,color:"#e66b46"},
+{name:"❄️ 얼음 행성",cost:50,color:"#80d9ef"},
+{name:"💎 보석 행성",cost:100,color:"#9c78e8"},
+{name:"🌌 우주 행성",cost:200,color:"#4e62bd"},
+{name:"🌳 숲 행성",cost:300,color:"#52a95b"},
+{name:"🏜️ 사막 행성",cost:450,color:"#d4a65e"},
+{name:"🔮 수정 행성",cost:600,color:"#bd83df"},
+{name:"⚡ 번개 행성",cost:800,color:"#e6d65c"},
+{name:"👑 전설 행성",cost:1000,color:"#e6a9ef"}
 ];
-
 const ships=[
 {name:"🚀 기본 우주선",cost:0,attack:0},
 {name:"🛸 스피드 우주선",cost:100,attack:5},
 {name:"🚁 전투 우주선",cost:250,attack:15},
 {name:"🌠 갤럭시 우주선",cost:500,attack:30}
 ];
-
 const defaults={
 gems:0,rare:0,level:1,xp:0,hp:100,maxHp:100,
 attack:10,defense:0,planet:0,unlocked:1,
@@ -126,83 +150,58 @@ ship:0,ownedShips:[0],bossLevel:1,bossHp:300,
 attackUpgrade:0,hpUpgrade:0,defenseUpgrade:0,
 inventory:[],collected:0,monsters:0
 };
-
 let data;
 try{
-const saved=localStorage.getItem("mw9_save");
-data=saved?{...defaults,...JSON.parse(saved)}:{...defaults};
+let old=localStorage.getItem("mw9_save");
+let saved=localStorage.getItem("mw10_save");
+data=saved?{...defaults,...JSON.parse(saved)}:
+old?{...defaults,...JSON.parse(old)}:{...defaults};
 }catch(e){data={...defaults};}
 
-let missionDate=new Date().toLocaleDateString("en-CA");
-let missionDone=localStorage.getItem("mw9_missionDate")===missionDate;
-let missionProgress=0;
+let today=new Date().toLocaleDateString("en-CA");
+let missionDate=localStorage.getItem("mw10_missionDate");
+let missionProgress=missionDate===today?Number(localStorage.getItem("mw10_progress")||0):0;
+let missionDone=missionDate===today&&localStorage.getItem("mw10_done")==="yes";
 
 function save(){
-localStorage.setItem("mw9_save",JSON.stringify(data));
-localStorage.setItem("mw9_missionDate",missionDone?missionDate:"");
+localStorage.setItem("mw10_save",JSON.stringify(data));
+localStorage.setItem("mw10_missionDate",today);
+localStorage.setItem("mw10_progress",missionProgress);
+localStorage.setItem("mw10_done",missionDone?"yes":"no");
 }
-
 function say(t){document.getElementById("message").textContent=t;}
-
-function currentShipBonus(){
-return ships[data.ship].attack;
-}
-
-function totalAttack(){
-return data.attack+currentShipBonus();
-}
-
+function bonus(){return ships[data.ship]?.attack||0;}
+function totalAttack(){return data.attack+bonus();}
 function render(){
 document.getElementById("gems").textContent=data.gems;
 document.getElementById("rare").textContent=data.rare;
 document.getElementById("level").textContent=data.level;
-document.getElementById("xp").textContent=data.xp;
 document.getElementById("hp").textContent=data.hp;
 document.getElementById("maxHp").textContent=data.maxHp;
+document.getElementById("hpBar").style.width=Math.max(0,data.hp/data.maxHp*100)+"%";
 document.getElementById("attack").textContent=totalAttack();
 document.getElementById("defense").textContent=data.defense;
-document.getElementById("hpBar").style.width=
-Math.max(0,data.hp/data.maxHp*100)+"%";
-
+document.getElementById("shipName").textContent=ships[data.ship].name;
+document.getElementById("shipArt").textContent=ships[data.ship].name.split(" ")[0];
+document.getElementById("sceneName").textContent=planets[data.planet].name;
+document.getElementById("planetInfo").textContent="현재 위치: "+planets[data.planet].name;
+document.querySelector(".planetArt").style.background=
+"linear-gradient(135deg,"+planets[data.planet].color+",#15506b)";
 document.getElementById("planets").innerHTML=planets.map((p,i)=>
-`<div class="planet">
-${p.name}<br>
-<span class="small">${i<data.unlocked?"탐험 가능":"🔒 "+p.cost+"💎"}</span><br>
-<button onclick="selectPlanet(${i})" ${i>=data.unlocked?"disabled":""}>이동</button>
-</div>`).join("");
-
-document.getElementById("planetInfo").textContent=
-"현재 위치: "+planets[data.planet].name;
-
+`<div class="planet">${p.name}<br><span class="small">${i<data.unlocked?"탐험 가능":p.cost+" 💎"}</span><br><button onclick="selectPlanet(${i})" ${i>=data.unlocked?"disabled":""}>이동</button></div>`).join("");
 document.getElementById("ships").innerHTML=ships.map((s,i)=>
-`<div class="planet">${s.name}<br>
-공격력 +${s.attack}<br>
-${data.ownedShips.includes(i)?"보유 중":s.cost+" 💎"}<br>
-<button onclick="buyShip(${i})">${data.ownedShips.includes(i)?(data.ship===i?"사용 중":"선택"):"구매"}</button>
-</div>`).join("");
-
-let bossMax=300+(data.bossLevel-1)*150;
-document.getElementById("bossInfo").textContent=
-"보스 "+data.bossLevel+"단계 | 체력 "+data.bossHp+" / "+bossMax;
-document.getElementById("bossBar").style.width=
-Math.max(0,data.bossHp/bossMax*100)+"%";
-
+`<div class="planet">${s.name}<br>공격력 +${s.attack}<br><button onclick="buyShip(${i})">${data.ownedShips.includes(i)?(data.ship===i?"사용 중":"선택"):s.cost+" 💎 구매"}</button></div>`).join("");
+let max=300+(data.bossLevel-1)*150;
+document.getElementById("bossInfo").textContent="보스 "+data.bossLevel+"단계 | 체력 "+data.bossHp+" / "+max;
+document.getElementById("bossBar").style.width=Math.max(0,data.bossHp/max*100)+"%";
 document.getElementById("attackCost").textContent=50+data.attackUpgrade*40;
 document.getElementById("hpCost").textContent=60+data.hpUpgrade*40;
 document.getElementById("defenseCost").textContent=70+data.defenseUpgrade*50;
-
-document.getElementById("inventory").innerHTML=
-data.inventory.length?data.inventory.map((item,i)=>
-`<div>${item} <button onclick="useItem(${i})">사용</button></div>`).join("")
-:"아직 아이템이 없어.";
-
-document.getElementById("missionInfo").textContent=
-missionDone?"오늘의 미션 완료! 🎉":"보석 채집 3회: "+missionProgress+" / 3";
-
-document.getElementById("achievement").textContent=
-"누적 채집: "+data.collected+"회 | 전투 승리: "+data.monsters+"회";
+document.getElementById("inventory").innerHTML=data.inventory.length?
+data.inventory.map((x,i)=>`<p>${x} <button onclick="useItem(${i})">사용</button></p>`).join(""):"아이템이 없어.";
+document.getElementById("missionInfo").textContent=missionDone?"오늘 미션 완료! 🎉":"보석 채집 3회: "+missionProgress+" / 3";
+document.getElementById("achievement").textContent="누적 채집 "+data.collected+"회 | 전투 승리 "+data.monsters+"회";
 }
-
 function addXP(n){
 data.xp+=n;
 while(data.xp>=data.level*100){
@@ -211,175 +210,120 @@ data.level++;
 data.maxHp+=10;
 data.hp=Math.min(data.maxHp,data.hp+20);
 data.attack+=2;
-say("레벨 업! 현재 레벨 "+data.level+"!");
+say("레벨 업! 레벨 "+data.level+"!");
 }
 }
-
 function selectPlanet(i){
 if(i>=data.unlocked)return;
 data.planet=i;
 say(planets[i].name+"에 도착했어!");
 save();render();
 }
-
 function collect(){
-let amount=5+data.level*2+data.planet*2;
-data.gems+=amount;
-data.collected++;
-missionProgress++;
-if(Math.random()<0.12){
-data.rare++;
-say("희귀 보석 발견! ✨");
-}else say(amount+"개의 보석을 채집했어!");
-addXP(10);
-save();render();
+let n=5+data.level*2+data.planet*2;
+data.gems+=n;data.collected++;
+if(!missionDone)missionProgress=Math.min(3,missionProgress+1);
+if(Math.random()<.12){data.rare++;say("희귀 보석 발견! ✨");}
+else say(n+"개 보석을 채집했어!");
+addXP(10);save();render();
 }
-
 function explore(){
-if(data.hp<=0){say("체력이 부족해. 회복 물약을 사용해 줘!");return;}
-if(data.planet+1<data.unlocked){
-say("새로운 탐험 지역을 발견했어!");
-}else if(data.unlocked<planets.length){
+if(data.hp<=0){say("체력이 부족해!");return;}
+if(data.unlocked<planets.length){
 let cost=planets[data.unlocked].cost;
 if(data.gems>=cost){
-data.gems-=cost;
-data.unlocked++;
-say("새 행성 발견! "+planets[data.unlocked-1].name);
-}else{
-say("다음 행성 개방에 "+cost+" 보석이 필요해!");
-return;
-}
+data.gems-=cost;data.unlocked++;
+say("새로운 행성 발견! "+planets[data.unlocked-1].name);
+}else{say("다음 행성에는 "+cost+" 보석이 필요해!");return;}
 }else say("모든 행성을 발견했어!");
-addXP(15);
-save();render();
+addXP(15);save();render();
 }
-
 function fightMonster(){
-if(data.hp<=0){say("체력이 부족해. 먼저 회복해 줘!");return;}
-let enemy=20+data.planet*12+data.level*3;
-let damage=Math.max(1,enemy-data.defense);
+if(data.hp<=0){say("체력이 부족해!");return;}
+let damage=Math.max(1,20+data.planet*12+data.level*3-data.defense);
 data.hp=Math.max(0,data.hp-damage);
-if(data.hp===0){say("전투에서 쓰러졌어! 물약으로 회복해 줘.");}
+if(data.hp===0)say("전투에서 쓰러졌어! 물약을 사용해 줘.");
 else{
 let reward=10+data.planet*5;
-data.gems+=reward;
-data.monsters++;
-addXP(25);
-say("몬스터 처치 성공! "+reward+" 보석 획득!");
+data.gems+=reward;data.monsters++;addXP(25);
+say("몬스터 처치! 보석 "+reward+"개 획득!");
 }
 save();render();
 }
-
 function buyShip(i){
-if(data.ownedShips.includes(i)){
-data.ship=i;
-say(ships[i].name+" 선택 완료! 공격력 보너스 적용!");
-}else if(data.gems>=ships[i].cost){
-data.gems-=ships[i].cost;
-data.ownedShips.push(i);
-data.ship=i;
-say(ships[i].name+" 구매 성공!");
-}else say("보석이 부족해!");
+if(data.ownedShips.includes(i)){data.ship=i;say("우주선을 변경했어!");}
+else if(data.gems>=ships[i].cost){
+data.gems-=ships[i].cost;data.ownedShips.push(i);data.ship=i;say("새 우주선 구매 성공!");
+}else{say("보석이 부족해!");return;}
 save();render();
 }
-
 function attackBoss(){
-if(data.hp<=0){say("체력이 부족해. 회복 물약을 사용해 줘!");return;}
-if(data.bossHp<=0){say("이미 쓰러뜨린 보스야. 다음 단계를 선택해 줘!");return;}
+if(data.hp<=0){say("체력이 부족해!");return;}
+if(data.bossHp<=0){say("다음 보스 단계를 선택해 줘!");return;}
 data.bossHp-=totalAttack();
 if(data.bossHp<=0){
 data.bossHp=0;
 let reward=150+data.bossLevel*50;
-data.gems+=reward;
-data.rare+=2;
+data.gems+=reward;data.rare+=2;
 data.inventory.push("👑 보스 왕관");
 addXP(80+data.bossLevel*20);
-say("보스 격파 성공! "+reward+" 보석과 희귀 보석 2개 획득!");
+say("보스 격파! 보석 "+reward+"개와 희귀 보석 획득!");
 }else{
-let damage=Math.max(1,10+data.bossLevel*3-data.defense);
-data.hp=Math.max(0,data.hp-damage);
-say("보스를 공격했어! 반격으로 "+damage+" 피해를 입었어.");
+let d=Math.max(1,10+data.bossLevel*3-data.defense);
+data.hp=Math.max(0,data.hp-d);
+say("보스를 공격했어! 반격 피해 "+d);
 }
 save();render();
 }
-
 function nextBoss(){
 if(data.bossHp>0){say("현재 보스를 먼저 쓰러뜨려 줘!");return;}
-data.bossLevel++;
-data.bossHp=300+(data.bossLevel-1)*150;
-say("새로운 보스가 등장했어! 단계 "+data.bossLevel);
+data.bossLevel++;data.bossHp=300+(data.bossLevel-1)*150;
+say("새로운 보스 등장! "+data.bossLevel+"단계");
 save();render();
 }
-
 function upgradeAttack(){
-let cost=50+data.attackUpgrade*40;
-if(data.gems<cost){say("보석이 부족해!");return;}
-data.gems-=cost;
-data.attack+=5;
-data.attackUpgrade++;
-say("공격력이 5 증가했어!");
-save();render();
+let c=50+data.attackUpgrade*40;
+if(data.gems<c){say("보석이 부족해!");return;}
+data.gems-=c;data.attack+=5;data.attackUpgrade++;
+say("공격력 +5!");save();render();
 }
-
 function upgradeHealth(){
-let cost=60+data.hpUpgrade*40;
-if(data.gems<cost){say("보석이 부족해!");return;}
-data.gems-=cost;
-data.maxHp+=20;
-data.hp=Math.min(data.maxHp,data.hp+20);
-data.hpUpgrade++;
-say("최대 체력이 20 증가했어!");
-save();render();
+let c=60+data.hpUpgrade*40;
+if(data.gems<c){say("보석이 부족해!");return;}
+data.gems-=c;data.maxHp+=20;data.hp=Math.min(data.maxHp,data.hp+20);data.hpUpgrade++;
+say("최대 체력 +20!");save();render();
 }
-
 function upgradeDefense(){
-let cost=70+data.defenseUpgrade*50;
-if(data.gems<cost){say("보석이 부족해!");return;}
-data.gems-=cost;
-data.defense+=3;
-data.defenseUpgrade++;
-say("방어력이 3 증가했어!");
-save();render();
+let c=70+data.defenseUpgrade*50;
+if(data.gems<c){say("보석이 부족해!");return;}
+data.gems-=c;data.defense+=3;data.defenseUpgrade++;
+say("방어력 +3!");save();render();
 }
-
-function usePotion(){
-let i=data.inventory.indexOf("🧪 회복 물약");
-if(i<0){say("회복 물약이 없어! 이벤트에서 찾아봐!");return;}
-useItem(i);
-}
-
 function useItem(i){
-let item=data.inventory[i];
-if(item==="🧪 회복 물약"){
+if(data.inventory[i]==="🧪 회복 물약"){
 data.hp=Math.min(data.maxHp,data.hp+50);
-data.inventory.splice(i,1);
-say("체력을 50 회복했어!");
-}else if(item==="👑 보스 왕관"){
-say("보스 왕관을 획득한 업적 아이템이야!");
-return;
+data.inventory.splice(i,1);say("체력 50 회복!");
+}else if(data.inventory[i]==="👑 보스 왕관"){
+say("보스 격파 기념 아이템이야!");return;
 }
 save();render();
 }
-
 function planetEvent(){
 let r=Math.floor(Math.random()*5);
-if(r===0){data.gems+=30;say("이벤트 보상: 보석 30개!");}
-if(r===1){data.rare++;say("이벤트 보상: 희귀 보석 1개!");}
-if(r===2){data.hp=Math.min(data.maxHp,data.hp+30);say("이벤트 보상: 체력 30 회복!");}
-if(r===3){data.inventory.push("🧪 회복 물약");say("이벤트 보상: 회복 물약 획득!");}
-if(r===4){addXP(30);say("이벤트 보상: 경험치 30 획득!");}
+if(r===0){data.gems+=30;say("보석 30개 획득!");}
+if(r===1){data.rare++;say("희귀 보석 획득!");}
+if(r===2){data.hp=Math.min(data.maxHp,data.hp+30);say("체력 30 회복!");}
+if(r===3){data.inventory.push("🧪 회복 물약");say("회복 물약 획득!");}
+if(r===4){addXP(30);say("경험치 30 획득!");}
 save();render();
 }
-
 function claimMission(){
-if(missionDone){say("오늘 미션은 이미 완료했어!");return;}
-if(missionProgress<3){say("보석 채집을 "+(3-missionProgress)+"회 더 해 줘!");return;}
-missionDone=true;
-data.gems+=50;
+if(missionDone){say("오늘 미션은 완료했어!");return;}
+if(missionProgress<3){say("보석을 "+(3-missionProgress)+"회 더 채집해 줘!");return;}
+missionDone=true;data.gems+=50;
 say("일일 미션 완료! 보석 50개 획득!");
 save();render();
 }
-
 render();
 save();
 </script>
