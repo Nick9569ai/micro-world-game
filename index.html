@@ -3,33 +3,40 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MICRO WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d20;color:white;font-family:Arial,sans-serif;text-align:center;padding:20px}
+body{margin:0;background:#080d20;color:white;font-family:Arial;text-align:center;padding:18px}
 h1{color:#80dfff}
 .panel{background:#151f3b;padding:18px;border-radius:18px;margin:15px auto;max-width:430px}
-button{border:0;border-radius:12px;padding:13px;margin:5px;background:#287be8;color:white;font-size:15px}
+.stat{color:#9deaff;font-size:17px;margin:8px}
+button{border:0;border-radius:12px;padding:12px;margin:5px;background:#287be8;color:white;font-size:15px}
 button:disabled{background:#444}
-.planet{font-size:65px;margin:12px}
-.stat{color:#9deaff;font-size:17px}
+#planetIcon{font-size:70px;transition:transform .2s}
+.zoom button{background:#6548bb;font-size:20px}
 </style>
 </head>
 <body>
 <h1>🌌 MICRO WORLD</h1>
-<p>작은 우주를 탐험하자!</p>
+<p>나만의 작은 우주를 탐험하자!</p>
 
 <div class="panel">
-<div class="stat">💎 보유 보석: <span id="gems">0</span></div>
-<div class="stat">🌍 발견한 행성: <span id="count">1</span>/5</div>
+<div class="stat">💎 보석: <span id="gems">0</span></div>
+<div class="stat">⚡ 수집 능력: <span id="power">1</span></div>
+<div class="stat">🌍 해금 행성: <span id="count">1</span>/5</div>
 </div>
 
 <div class="panel">
-<h2 id="planetName">푸른 행성</h2>
-<div class="planet" id="planetIcon">🌍</div>
-<p id="description">신비로운 푸른 행성</p>
-<p class="stat">수집 보석: <span id="gemName">블루 크리스탈</span></p>
+<h2 id="planetName"></h2>
+<div id="planetIcon">🌍</div>
+<div class="zoom">
+<button onclick="zoom(-0.1)">－</button>
+<button onclick="zoom(0.1)">＋</button>
+<button onclick="zoom(0)">초기화</button>
+</div>
+<p id="description"></p>
+<p class="stat">💎 <span id="gemName"></span></p>
 <button onclick="collect()">💎 보석 수집하기</button>
 </div>
 
@@ -38,52 +45,86 @@ button:disabled{background:#444}
 <div id="planetButtons"></div>
 </div>
 
+<div class="panel">
+<h3>⚡ 수집 능력 업그레이드</h3>
+<p>다음 업그레이드 비용: <span id="upgradeCost">30</span> 💎</p>
+<button onclick="upgrade()">능력 강화하기</button>
+</div>
+
 <script>
 const planets=[
-{name:"푸른 행성",icon:"🌍",gem:"블루 크리스탈",desc:"신비로운 푸른 행성",cost:0},
-{name:"불꽃 행성",icon:"🔥",gem:"파이어 크리스탈",desc:"뜨거운 불꽃이 타오르는 행성",cost:20},
-{name:"얼음 행성",icon:"❄️",gem:"아이스 크리스탈",desc:"영원한 겨울의 행성",cost:50},
-{name:"보석 행성",icon:"💜",gem:"퍼플 크리스탈",desc:"보석이 가득한 행성",cost:100},
-{name:"우주 행성",icon:"🪐",gem:"코스믹 크리스탈",desc:"우주의 비밀을 간직한 행성",cost:200}
+{name:"푸른 행성",icon:"🌍",gem:"블루 크리스탈",desc:"신비로운 푸른 행성",cost:0,gain:1},
+{name:"불꽃 행성",icon:"🔥",gem:"파이어 크리스탈",desc:"뜨거운 불꽃의 세계",cost:20,gain:2},
+{name:"얼음 행성",icon:"❄️",gem:"아이스 크리스탈",desc:"차가운 얼음의 세계",cost:50,gain:3},
+{name:"보석 행성",icon:"💜",gem:"퍼플 크리스탈",desc:"보석이 가득한 세계",cost:100,gain:5},
+{name:"우주 행성",icon:"🪐",gem:"코스믹 크리스탈",desc:"우주의 신비로운 세계",cost:200,gain:8}
 ];
-let gems=Number(localStorage.getItem("mw_gems"))||0;
-let unlocked=JSON.parse(localStorage.getItem("mw_unlocked")||"[0]");
+
+let gems=Number(localStorage.getItem("mw5_gems"))||0;
+let power=Number(localStorage.getItem("mw5_power"))||1;
+let unlocked=JSON.parse(localStorage.getItem("mw5_unlocked")||"[0]");
 let current=0;
+let scale=1;
 
 function save(){
-localStorage.setItem("mw_gems",gems);
-localStorage.setItem("mw_unlocked",JSON.stringify(unlocked));
+localStorage.setItem("mw5_gems",gems);
+localStorage.setItem("mw5_power",power);
+localStorage.setItem("mw5_unlocked",JSON.stringify(unlocked));
 }
+
+function zoom(amount){
+if(amount===0)scale=1;
+else scale=Math.max(0.6,Math.min(2,scale+amount));
+document.getElementById("planetIcon").style.transform="scale("+scale+")";
+}
+
+function collect(){
+gems+=planets[current].gain*power;
+save();
+render();
+}
+
+function upgrade(){
+let cost=30*power;
+if(gems<cost)return;
+gems-=cost;
+power++;
+save();
+render();
+}
+
 function render(){
-const p=planets[current];
+let p=planets[current];
 document.getElementById("gems").textContent=gems;
+document.getElementById("power").textContent=power;
 document.getElementById("count").textContent=unlocked.length;
 document.getElementById("planetName").textContent=p.name;
 document.getElementById("planetIcon").textContent=p.icon;
 document.getElementById("description").textContent=p.desc;
 document.getElementById("gemName").textContent=p.gem;
-document.getElementById("planetButtons").innerHTML="";
+document.getElementById("upgradeCost").textContent=30*power;
+
+let area=document.getElementById("planetButtons");
+area.innerHTML="";
 planets.forEach((planet,i)=>{
-const b=document.createElement("button");
+let b=document.createElement("button");
 b.textContent=unlocked.includes(i)?planet.icon+" "+planet.name:planet.icon+" 🔒 "+planet.cost+"💎";
 b.disabled=!unlocked.includes(i)&&gems<planet.cost;
 b.onclick=()=>{
 if(!unlocked.includes(i)){
 gems-=planet.cost;
 unlocked.push(i);
-save();
 }
 current=i;
-render();
-};
-document.getElementById("planetButtons").appendChild(b);
-});
-}
-function collect(){
-gems+=current+1;
+scale=1;
 save();
 render();
+zoom(0);
+};
+area.appendChild(b);
+});
 }
+
 render();
 </script>
 </body>
