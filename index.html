@@ -4,95 +4,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MICRO WORLD 7</title>
+<title>MICRO WORLD 8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d20;color:white;font-family:Arial;text-align:center}
 h1{color:#80dfff}
-.panel{background:#172344;border:1px solid #344c7c;border-radius:18px;padding:15px;margin:13px auto;max-width:460px}
-button{background:#287be8;color:white;border:0;border-radius:11px;padding:12px;margin:4px;font-size:14px}
+.panel{background:#172344;border:1px solid #344c7c;border-radius:17px;padding:15px;margin:13px auto;max-width:460px}
+button{background:#287be8;color:white;border:0;border-radius:11px;padding:11px;margin:4px;font-size:14px}
 button:disabled{background:#555}
 .stat{color:#9deaff;margin:8px}
-#planetIcon{font-size:65px}
-#monster{font-size:65px}
+.big{font-size:65px}
 .bar{background:#39445e;height:13px;border-radius:10px;overflow:hidden}
 .fill{background:#36d68b;height:100%;width:100%}
 </style>
 </head>
 <body>
+
 <h1>🌌 MICRO WORLD</h1>
-<p>우주의 새로운 모험이 시작된다!</p>
+<p>은하계 최고의 탐험가가 되어라!</p>
 
 <div class="panel">
 <div class="stat">💎 보석: <span id="gems">0</span></div>
 <div class="stat">✨ 희귀 보석: <span id="rare">0</span></div>
 <div class="stat">🏅 레벨: <span id="level">1</span></div>
-<div class="stat">⭐ 경험치: <span id="xp">0</span>/<span id="nextXp">30</span></div>
+<div class="stat">⭐ 경험치: <span id="xp">0</span></div>
 <div class="stat">❤️ 체력: <span id="hp">100</span></div>
 <div class="stat">⚔️ 공격력: <span id="attack">10</span></div>
 </div>
 
 <div class="panel">
-<h2 id="planetName">푸른 행성</h2>
-<div id="planetIcon">🌍</div>
+<h2>🛸 나의 우주선</h2>
+<div class="big" id="ship">🚀</div>
+<p id="shipName">기본 우주선</p>
+<div id="shipShop"></div>
+</div>
+
+<div class="panel">
+<h2>🌍 행성 탐험</h2>
+<div class="big" id="planetIcon">🌍</div>
+<h3 id="planetName">푸른 행성</h3>
 <p id="planetDesc"></p>
-<button onclick="changePlanet(-1)">⬅️ 이전</button>
-<button onclick="changePlanet(1)">다음 ➡️</button>
+<button onclick="changePlanet(-1)">⬅️ 이전 행성</button>
+<button onclick="changePlanet(1)">다음 행성 ➡️</button>
 <div id="planetButtons"></div>
 <button onclick="collect()">💎 보석 채굴</button>
 </div>
 
 <div class="panel">
-<h3>👾 우주 몬스터</h3>
-<div id="monster">👾</div>
-<p id="monsterName">우주 슬라임</p>
-<div class="stat">몬스터 체력: <span id="monsterHp">30</span>/<span id="monsterMax">30</span></div>
-<div class="bar"><div id="monsterBar" class="fill"></div></div>
-<button onclick="attackMonster()">⚔️ 공격하기</button>
-<button onclick="newMonster()">🔄 새 몬스터</button>
-<p id="battleMessage">몬스터를 물리쳐 보세요!</p>
+<h2>👑 보스 전투</h2>
+<div class="big" id="bossIcon">🐉</div>
+<h3 id="bossName">우주 드래곤</h3>
+<p>보스 체력: <span id="bossHp">300</span></p>
+<div class="bar"><div id="bossBar" class="fill"></div></div>
+<button onclick="attackBoss()">⚔️ 보스 공격</button>
+<button onclick="resetBoss()">🔄 보스 재도전</button>
+<p id="bossMessage">보스를 물리치고 보상을 얻자!</p>
 </div>
 
 <div class="panel">
-<h3>🛒 우주 상점</h3>
-<button onclick="buyPotion()">❤️ 체력 회복 (20💎)</button>
-<button onclick="buyWeapon()">⚔️ 공격력 강화 (50💎)</button>
-<button onclick="buyArmor()">🛡️ 최대 체력 강화 (40💎)</button>
-<p id="shopMessage"></p>
+<h2>🌌 행성 특별 이벤트</h2>
+<p id="eventText">아직 이벤트가 발생하지 않았어.</p>
+<button onclick="planetEvent()">✨ 이벤트 발견하기</button>
 </div>
 
 <div class="panel">
-<h3>🏆 모험 기록</h3>
-<div class="stat">처치한 몬스터: <span id="kills">0</span></div>
-<div class="stat">발견한 행성: <span id="count">1</span>/10</div>
-<button onclick="save()">💾 저장하기</button>
+<h2>🎒 아이템 보관함</h2>
+<p id="inventory">아직 아이템이 없어.</p>
+</div>
+
+<div class="panel">
+<h2>🏆 일일 미션</h2>
+<p id="mission">보석을 10개 모아보세요!</p>
+<button onclick="claimMission()">🎁 미션 보상 받기</button>
+<p id="missionMessage"></p>
+</div>
+
+<div class="panel">
+<button onclick="save()">💾 게임 저장</button>
+<button onclick="render()">🔄 화면 새로고침</button>
 </div>
 
 <script>
 const planets=[
-{name:"푸른 행성",icon:"🌍",desc:"생명의 푸른 세계",cost:0},
-{name:"불꽃 행성",icon:"🔥",desc:"용암이 흐르는 세계",cost:20},
-{name:"얼음 행성",icon:"❄️",desc:"영원한 겨울의 세계",cost:50},
-{name:"보석 행성",icon:"💜",desc:"보석이 빛나는 세계",cost:100},
-{name:"우주 행성",icon:"🪐",desc:"신비한 우주의 중심",cost:200},
-{name:"숲의 행성",icon:"🌳",desc:"거대한 생명의 숲",cost:300},
-{name:"사막 행성",icon:"🏜️",desc:"끝없는 모래의 세계",cost:450},
-{name:"수정 행성",icon:"💎",desc:"빛나는 수정의 세계",cost:600},
-{name:"번개 행성",icon:"⚡",desc:"번개가 치는 세계",cost:800},
-{name:"전설의 행성",icon:"🌟",desc:"전설의 비밀이 잠든 세계",cost:1000}
+{name:"푸른 행성",icon:"🌍",cost:0},
+{name:"불꽃 행성",icon:"🔥",cost:20},
+{name:"얼음 행성",icon:"❄️",cost:50},
+{name:"보석 행성",icon:"💜",cost:100},
+{name:"우주 행성",icon:"🪐",cost:200},
+{name:"숲의 행성",icon:"🌳",cost:300},
+{name:"사막 행성",icon:"🏜️",cost:450},
+{name:"수정 행성",icon:"💎",cost:600},
+{name:"번개 행성",icon:"⚡",cost:800},
+{name:"전설의 행성",icon:"🌟",cost:1000}
 ];
 
-const monsters=[
-{name:"우주 슬라임",icon:"👾",hp:30,reward:10,xp:10},
-{name:"화염 괴물",icon:"🔥",hp:60,reward:20,xp:20},
-{name:"얼음 골렘",icon:"🧊",hp:100,reward:35,xp:30},
-{name:"우주 드래곤",icon:"🐉",hp:180,reward:60,xp:50},
-{name:"은하의 수호자",icon:"👹",hp:300,reward:100,xp:80}
+const ships=[
+{name:"기본 우주선",icon:"🚀",cost:0,attack:0},
+{name:"스피드 우주선",icon:"🛸",cost:100,attack:5},
+{name:"전투 우주선",icon:"🚁",cost:250,attack:15},
+{name:"은하 우주선",icon:"🌠",cost:500,attack:30}
 ];
+
+const items=["❤️ 회복 물약","⚔️ 공격 부스터","💎 보석 상자"];
 
 function load(key,def){
 try{
-let v=localStorage.getItem("mw7_"+key);
+let v=localStorage.getItem("mw8_"+key);
 return v===null?def:JSON.parse(v);
 }catch(e){return def;}
 }
@@ -102,44 +119,38 @@ let rare=load("rare",0);
 let level=load("level",1);
 let xp=load("xp",0);
 let hp=load("hp",100);
-let maxHp=load("maxHp",100);
 let attack=load("attack",10);
-let kills=load("kills",0);
 let unlocked=load("unlocked",[0]);
+let ownedShips=load("ships",[0]);
+let selectedShip=load("selectedShip",0);
+let inventory=load("inventory",[]);
+let bossHp=load("bossHp",300);
+let bossDefeated=load("bossDefeated",false);
+let missionDone=load("missionDone",false);
 let current=0;
-let monsterIndex=0;
-let monsterHp=monsters[0].hp;
-let defeated=false;
 
 function save(){
-const data={gems,rare,level,xp,hp,maxHp,attack,kills,unlocked};
-Object.keys(data).forEach(k=>{
-localStorage.setItem("mw7_"+k,JSON.stringify(data[k]));
-});
-}
-
-function nextLevel(){
-let needed=level*30;
-while(xp>=needed){
-xp-=needed;
-level++;
-maxHp+=10;
-hp=maxHp;
-attack+=2;
-needed=level*30;
-document.getElementById("battleMessage").textContent="🎉 레벨 업! 레벨 "+level;
-}
+let data={gems,rare,level,xp,hp,attack,unlocked,ships:ownedShips,selectedShip,inventory,bossHp,bossDefeated,missionDone};
+Object.keys(data).forEach(k=>localStorage.setItem("mw8_"+k,JSON.stringify(data[k])));
 }
 
 function addXP(amount){
 xp+=amount;
-nextLevel();
+while(xp>=level*30){
+xp-=level*30;
+level++;
+hp+=20;
+attack+=2;
+}
 }
 
 function collect(){
-let amount=current+1;
-gems+=amount;
-if(Math.random()<0.12){rare++;document.getElementById("battleMessage").textContent="✨ 희귀 보석 발견!";}
+let gain=current+1;
+gems+=gain;
+if(Math.random()<.12){
+rare++;
+inventory.push("✨ 희귀 보석");
+}
 save();render();
 }
 
@@ -150,108 +161,124 @@ selectPlanet(next);
 }
 
 function selectPlanet(i){
-let p=planets[i];
 if(!unlocked.includes(i)){
-if(gems<p.cost)return;
-gems-=p.cost;
+if(gems<planets[i].cost)return;
+gems-=planets[i].cost;
 unlocked.push(i);
 }
 current=i;
-save();
-render();
+save();render();
 }
 
-function newMonster(){
-monsterIndex=Math.min(monsters.length-1,Math.floor(Math.random()*monsters.length));
-monsterHp=monsters[monsterIndex].hp;
-defeated=false;
-render();
-document.getElementById("battleMessage").textContent="새로운 몬스터가 나타났다!";
+function buyShip(i){
+let s=ships[i];
+if(ownedShips.includes(i)){
+selectedShip=i;
+}else{
+if(gems<s.cost)return;
+gems-=s.cost;
+ownedShips.push(i);
+selectedShip=i;
+}
+save();render();
 }
 
-function attackMonster(){
-if(defeated){
-document.getElementById("battleMessage").textContent="새 몬스터를 불러오세요!";
+function attackBoss(){
+if(bossDefeated){
+document.getElementById("bossMessage").textContent="이미 보스를 물리쳤어! 재도전해 봐.";
 return;
 }
-let m=monsters[monsterIndex];
-monsterHp-=attack;
-if(monsterHp<=0){
-monsterHp=0;
-defeated=true;
-kills++;
-gems+=m.reward;
-addXP(m.xp);
-if(Math.random()<0.2)rare++;
-document.getElementById("battleMessage").textContent=
-"🎉 승리! 보석 "+m.reward+"개와 경험치 "+m.xp+" 획득!";
+bossHp-=attack;
+if(bossHp<=0){
+bossHp=0;
+bossDefeated=true;
+gems+=150;
+rare+=2;
+inventory.push("👑 보스의 왕관");
+addXP(80);
+document.getElementById("bossMessage").textContent="🎉 보스 처치! 보석 150개와 희귀 보석 2개 획득!";
 }else{
 hp=Math.max(0,hp-5);
-document.getElementById("battleMessage").textContent=
-"⚔️ 공격 성공! 몬스터가 반격했어!";
-if(hp===0){
-hp=maxHp;
-document.getElementById("battleMessage").textContent+=" 체력이 회복됐어!";
-}
+if(hp===0)hp=100;
+document.getElementById("bossMessage").textContent="⚔️ 공격 성공! 보스가 반격했어!";
 }
 save();render();
 }
 
-function buyPotion(){
-if(gems<20){shop("보석이 부족해!");return;}
-if(hp===maxHp){shop("체력이 이미 가득 차 있어!");return;}
-gems-=20;hp=Math.min(maxHp,hp+50);
-shop("❤️ 체력을 회복했어!");
+function resetBoss(){
+bossHp=300;
+bossDefeated=false;
+document.getElementById("bossMessage").textContent="새로운 보스가 나타났어!";
 save();render();
 }
 
-function buyWeapon(){
-if(gems<50){shop("보석이 부족해!");return;}
-gems-=50;attack+=5;
-shop("⚔️ 공격력이 5 증가했어!");
+function planetEvent(){
+let events=[
+{msg:"💎 보너스 보석 30개 발견!",run:()=>gems+=30},
+{msg:"✨ 희귀 보석 발견!",run:()=>rare++},
+{msg:"❤️ 체력 회복!",run:()=>hp+=30},
+{msg:"🎒 회복 물약 획득!",run:()=>inventory.push(items[0])},
+{msg:"🌟 경험치 30 획득!",run:()=>addXP(30)}
+];
+let e=events[Math.floor(Math.random()*events.length)];
+e.run();
+document.getElementById("eventText").textContent=e.msg;
 save();render();
 }
 
-function buyArmor(){
-if(gems<40){shop("보석이 부족해!");return;}
-gems-=40;maxHp+=20;hp+=20;
-shop("🛡️ 최대 체력이 20 증가했어!");
-save();render();
+function claimMission(){
+if(missionDone){
+document.getElementById("missionMessage").textContent="오늘의 보상을 이미 받았어!";
+return;
 }
-
-function shop(message){
-document.getElementById("shopMessage").textContent=message;
+if(gems<10){
+document.getElementById("missionMessage").textContent="보석 10개를 먼저 모아줘!";
+return;
+}
+gems+=50;
+missionDone=true;
+document.getElementById("missionMessage").textContent="🎁 미션 성공! 보석 50개 획득!";
+save();render();
 }
 
 function render(){
-let p=planets[current];
-let m=monsters[monsterIndex];
 document.getElementById("gems").textContent=gems;
 document.getElementById("rare").textContent=rare;
 document.getElementById("level").textContent=level;
 document.getElementById("xp").textContent=xp;
-document.getElementById("nextXp").textContent=level*30;
-document.getElementById("hp").textContent=hp+"/"+maxHp;
+document.getElementById("hp").textContent=hp;
 document.getElementById("attack").textContent=attack;
-document.getElementById("kills").textContent=kills;
-document.getElementById("count").textContent=unlocked.length;
-document.getElementById("planetName").textContent=p.name;
+
+document.getElementById("ship").textContent=ships[selectedShip].icon;
+document.getElementById("shipName").textContent=ships[selectedShip].name;
+let ss=document.getElementById("shipShop");
+ss.innerHTML="";
+ships.forEach((s,i)=>{
+let b=document.createElement("button");
+b.textContent=ownedShips.includes(i)?s.name+" 선택":s.name+" "+s.cost+"💎";
+b.disabled=!ownedShips.includes(i)&&gems<s.cost;
+b.onclick=()=>buyShip(i);
+ss.appendChild(b);
+});
+
+let p=planets[current];
 document.getElementById("planetIcon").textContent=p.icon;
-document.getElementById("planetDesc").textContent=p.desc;
-document.getElementById("monster").textContent=m.icon;
-document.getElementById("monsterName").textContent=m.name;
-document.getElementById("monsterHp").textContent=monsterHp;
-document.getElementById("monsterMax").textContent=m.hp;
-document.getElementById("monsterBar").style.width=(monsterHp/m.hp*100)+"%";
-let area=document.getElementById("planetButtons");
-area.innerHTML="";
+document.getElementById("planetName").textContent=p.name;
+document.getElementById("planetDesc").textContent="탐험 가능한 우주 지역";
+let pb=document.getElementById("planetButtons");
+pb.innerHTML="";
 planets.forEach((planet,i)=>{
 let b=document.createElement("button");
 b.textContent=unlocked.includes(i)?planet.icon+" "+planet.name:planet.icon+" 🔒 "+planet.cost+"💎";
 b.disabled=!unlocked.includes(i)&&gems<planet.cost;
 b.onclick=()=>selectPlanet(i);
-area.appendChild(b);
+pb.appendChild(b);
 });
+
+document.getElementById("bossHp").textContent=bossHp;
+document.getElementById("bossBar").style.width=(bossHp/300*100)+"%";
+document.getElementById("inventory").textContent=inventory.length?inventory.join(" / "):"아직 아이템이 없어.";
+document.getElementById("mission").textContent=missionDone?"오늘의 미션 완료!":"보석 10개를 모으고 보상 받기";
 }
 
 render();
