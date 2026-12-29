@@ -309,9 +309,23 @@ data.gems-=c;data.defense+=3;data.defenseUpgrade++;say("방어력 +3!");save();r
 }
 function useItem(i){
 if(data.inventory[i]==="🧪 회복 물약"){
-data.hp=Math.min(data.maxHp,data.hp+50);data.inventory.splice(i,1);say("체력 50 회복!");
-}else if(data.inventory[i]==="👑 보스 왕관"){say("보스 격파 기념 아이템이야!");return;}
-save();render();
+data.hp=Math.min(data.maxHp,data.hp+50);
+data.inventory.splice(i,1);
+say("체력 50 회복!");
+}else if(data.inventory[i]==="👑 보스 왕관"){
+say("보스 격파 기념 아이템이야!");
+return;
+}else if(data.inventory[i]==="🌟 별의 파편"){
+data.rare+=3;
+data.inventory.splice(i,1);
+say("별의 파편 사용! 희귀 보석 3개 획득!");
+effect("🌟 희귀 보석 +3!");
+}else{
+say("사용할 수 없는 아이템이야!");
+return;
+}
+save();
+render();
 }
 function buyPotion(){
   if(data.gems < 30){
