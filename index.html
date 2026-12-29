@@ -92,6 +92,10 @@ button:disabled{background:#555;color:#aaa}
 </div>
 <div class="panel">
 <h2>🚀 우주선 상점</h2><div id="ships"></div>
+<div class="shop-item">
+  <p>🧪 회복 물약 - 보석 30개</p>
+  <button onclick="buyPotion()">회복 물약 구매</button>
+</div>
 </div>
 <div class="panel">
 <h2>🐉 보스 도전</h2>
@@ -288,6 +292,19 @@ if(data.inventory[i]==="🧪 회복 물약"){
 data.hp=Math.min(data.maxHp,data.hp+50);data.inventory.splice(i,1);say("체력 50 회복!");
 }else if(data.inventory[i]==="👑 보스 왕관"){say("보스 격파 기념 아이템이야!");return;}
 save();render();
+}
+function buyPotion(){
+  if(data.gems < 30){
+    say("보석이 부족해!");
+    return;
+  }
+
+  data.gems -= 30;
+  data.inventory.push("🧪 회복 물약");
+
+  say("회복 물약을 구매했어!");
+  save();
+  render();
 }
 function planetEvent(){
 let r=Math.floor(Math.random()*5);
